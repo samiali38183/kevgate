@@ -5,11 +5,11 @@
 [![deploy-kind](https://github.com/samiali38183/kevgate/actions/workflows/deploy-kind.yml/badge.svg?branch=main)](https://github.com/samiali38183/kevgate/actions/workflows/deploy-kind.yml)
 [![terraform](https://github.com/samiali38183/kevgate/actions/workflows/terraform.yml/badge.svg?branch=main)](https://github.com/samiali38183/kevgate/actions/workflows/terraform.yml)
 
-kevgate is a small FastAPI service that takes scanner findings and returns a fix-first queue. A scanner export is usually sorted by CVSS, which puts a theoretical 9.8 above a 7.5 that attackers are using today. kevgate ranks by whether the CVE is in CISA's Known Exploited Vulnerabilities (KEV) catalog first, then asset criticality, EPSS and CVSS.
+KEVGate is an API for deciding which scanner findings to fix first. It accepts JSON and CSV findings, and its command-line importer reads Trivy reports. The API returns a ranked queue that weighs four inputs together: whether CISA lists the vulnerability as known exploited (KEV), how important the asset is, estimated exploitation likelihood (EPSS), and vulnerability severity (CVSS). KEV carries the most weight, but a listed finding doesn't automatically outrank every unlisted one.
 
-The ranking is the easy part. I wanted to see what it takes to run even a small security service properly, so most of the repository is the surrounding work: hashed API keys with scopes, rate limiting, a locked-down container, a Helm chart, a threat model, and a CI pipeline that scans the code and image and signs what it publishes. The same score is also used in [kevgate-admit](https://github.com/samiali38183/kevgate-admit), a Kubernetes admission webhook, and in [kev-risk-prioritization](https://github.com/samiali38183/kev-risk-prioritization), the standard-library case study of the idea.
+Start with the [saved Trivy study](docs/real-run/README.md) to see how the queue differs from a severity-only sort on four public images. Since KEV membership is an input, putting KEV findings near the top shows how the formula behaves, not whether it improves patching outcomes. For the service itself, see the [API reference](docs/API.md), [threat model](docs/THREAT_MODEL.md), and [pipeline evidence](docs/PIPELINE.md) for the container and local Kubernetes checks.
 
-![Two panels. Left: ranking weights read from the code, 0.40 for being in CISA's Known Exploited Vulnerabilities list, 0.25 asset importance, 0.20 exploit likelihood (EPSS), 0.20 severity (CVSS). Right: 12 checks all green on the latest main run, including 298 tests at 99.93% branch coverage, Semgrep, Bandit, gitleaks, pip-audit, checkov, Trivy, a kind cluster deploy with NetworkPolicy and Pod Security checks, and an OWASP ZAP scan.](docs/img/hero.png)
+The [Python CLI case study](https://github.com/samiali38183/kev-risk-prioritization) explores the same scoring approach offline. [KEVGate Admit](https://github.com/samiali38183/kevgate-admit) uses the score for a different decision: whether to admit a Kubernetes workload.
 
 ## Try it
 
@@ -29,7 +29,7 @@ $ curl -s 'localhost:8000/queue?limit=3'
  {"cve":"CVE-2023-99999","asset":"db-01",...,"kev":false,"risk":42.9}]
 ```
 
-The log4j CVE is in the bundled sample KEV catalog, so it outranks a CVSS 9.8 on a more critical asset. The second CVE is made up. With `KEVGATE_ENV=prod` the service refuses to start without a key file.
+In this example, the weighted score puts the log4j finding ahead of the fictional finding on the more critical asset. The bundled sample lists the log4j CVE in KEV. With `KEVGATE_ENV=prod` the service refuses to start without a key file.
 
 ## Real-data run
 
@@ -52,7 +52,7 @@ Method, per-ordering tables and the circularity of the run are in [docs/real-run
 - `deploy/`, `infra/terraform/`: Helm chart, kind smoke tests, Prometheus rules, and Terraform for AWS resources.
 - `docs/`: [reference](docs/REFERENCE.md) (scoring, API summary, configuration, security controls, test and scan results), [threat model](docs/THREAT_MODEL.md), [pipeline](docs/PIPELINE.md), [deployment](docs/DEPLOYMENT.md), [runbook](docs/RUNBOOK.md).
 
-The `v0.1.1` image on GHCR is signed with cosign (keyless) and carries provenance and SBOM attestations; `gh attestation verify` passed from a machine outside the workflow.
+The [release verification notes](docs/PIPELINE.md) record a successful independent provenance check for the `v0.1.1` GHCR image. They distinguish that check from independent verification of the cosign signature, which was not performed.
 
 ## Design
 
