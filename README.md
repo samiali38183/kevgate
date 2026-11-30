@@ -1,9 +1,6 @@
 # kevgate
 
 [![ci](https://github.com/samiali38183/kevgate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samiali38183/kevgate/actions/workflows/ci.yml)
-[![security](https://github.com/samiali38183/kevgate/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/samiali38183/kevgate/actions/workflows/security.yml)
-[![deploy-kind](https://github.com/samiali38183/kevgate/actions/workflows/deploy-kind.yml/badge.svg?branch=main)](https://github.com/samiali38183/kevgate/actions/workflows/deploy-kind.yml)
-[![terraform](https://github.com/samiali38183/kevgate/actions/workflows/terraform.yml/badge.svg?branch=main)](https://github.com/samiali38183/kevgate/actions/workflows/terraform.yml)
 
 KEVGate is an API for deciding which scanner findings to fix first. It accepts JSON and CSV findings, and its command-line importer reads Trivy reports. The API returns a ranked queue that weighs four inputs together: whether CISA lists the vulnerability as known exploited (KEV), how important the asset is, estimated exploitation likelihood (EPSS), and vulnerability severity (CVSS). KEV carries the most weight, but a listed finding doesn't automatically outrank every unlisted one.
 
