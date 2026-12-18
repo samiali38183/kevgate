@@ -6,7 +6,8 @@
 #
 # Refresh it (the only supported way to change it):
 #     bash deploy/scripts/lock.sh refresh
-# then review the diff and commit it in a pull request. The weekly lock-freshness workflow runs
+# then review the diff and commit it in a pull request. --upgrade makes pip-compile ignore the pins
+# already in the output file; without it a refresh keeps every existing version. The weekly lock-freshness workflow runs
 # the same command and goes red when the committed file is behind what pip-compile would pick now.
 # Other arguments: `compile-to FILE` writes a fresh compile to FILE and leaves the lock alone.
 #
@@ -41,6 +42,7 @@ else
   (cd "${ROOT}" && "${tmp}/venv/bin/pip-compile" \
       --quiet \
       --generate-hashes \
+      --upgrade \
       --allow-unsafe \
       --strip-extras \
       --no-emit-index-url \
