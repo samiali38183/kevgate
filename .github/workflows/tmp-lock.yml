@@ -1,5 +1,5 @@
 name: tmp-lock
-# Temporary: runs deploy/scripts/lock.sh refresh on Linux / Python 3.12, commits the lock, then removed.
+# Temporary (re-run 2): runs deploy/scripts/lock.sh refresh on Linux / Python 3.12, commits the lock, then removed.
 on:
   push:
     branches: [fix/lock-refresh]
