@@ -78,9 +78,10 @@ describes the built image. To refresh it run `bash deploy/scripts/lock.sh refres
 Python 3.12), review the diff and commit it in a pull request. Staleness is flagged two ways:
 Dependabot (pip, github-actions and docker, weekly, `.github/dependabot.yml`; actions stay pinned
 to a commit SHA and Dependabot updates the SHA and its version comment together) and the weekly
-`lock-freshness.yml` workflow, which compiles a fresh lock and fails when its pinned versions
-differ from the committed file. Dependabot does not recognise `requirements.lock` as an input, so
-the workflow is the check that covers it.
+`lock-freshness.yml` workflow, which compiles a fresh lock and compares the pinned versions. A new
+release has a week to settle before it turns the check red, unless PyPI lists a known vulnerability
+in the pinned version that it fixes; then the check fails at once. Dependabot does not recognise
+`requirements.lock` as an input, so the workflow is the check that covers it.
 
 Enforcement is tested for real. `deploy-kind.yml` installs Calico because the default kind CNI
 (kindnet) does not enforce NetworkPolicy. `netpol-test.sh` requires an unlabelled pod to fail to

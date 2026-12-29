@@ -6,6 +6,7 @@
 - New `kevgate import-trivy` command and `kevgate.trivy_import` module. kevgate could only read Nessus/Tenable CSV and hand-built JSON, so the real scanner output could not be loaded without a converter; this was the gap the run exposed. Findings with non-CVE IDs and no CVSS are skipped and counted.
 - The real KEV feed (1,781 entries, six-digit CVE numbers) parses and validates with the existing code; no change was needed there.
 - Tests 277 to 298, coverage 99.93% with branches (1227 statements). The hero image was regenerated with the new counts.
+- `lock-freshness` gives a new release seven days before it fails, unless the release fixes a known vulnerability in the pinned version.
 
 ## 0.1.1 - 2026-11-11
 
