@@ -1,7 +1,8 @@
 name: lock-freshness
 
-# Weekly: compile a fresh lock and compare it with the committed requirements.lock. Red means a
-# newer compatible set exists; refresh with `bash deploy/scripts/lock.sh refresh` in a pull request.
+# Weekly: compile a fresh lock and compare it with the committed requirements.lock. Red means a newer
+# version has been out for a week, or fixes a known vulnerability in the pinned one; refresh with
+# `bash deploy/scripts/lock.sh refresh` in a pull request.
 # Not a pull request check on purpose: a new upstream release must not break unrelated PRs.
 on:
   schedule:
@@ -27,13 +28,7 @@ jobs:
       - name: Compile a fresh lock
         run: bash deploy/scripts/lock.sh compile-to "${RUNNER_TEMP}/fresh.lock"
       - name: Compare pinned versions
-        run: |
-          pins() { grep -E '^[A-Za-z0-9_.-]+==' "$1" | sed 's/ *\$//' | sort; }
-          if diff <(pins requirements.lock) <(pins "${RUNNER_TEMP}/fresh.lock") > "${RUNNER_TEMP}/lock.diff"; then
-            echo "requirements.lock is current"
-          else
-            echo "::warning title=requirements.lock is stale::newer compatible versions exist"
-            { echo '### requirements.lock is behind'; echo '```diff'; cat "${RUNNER_TEMP}/lock.diff"; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
-            cat "${RUNNER_TEMP}/lock.diff"
-            exit 1
-          fi
+        shell: bash # adds pipefail, so tee cannot hide a failing check
+        run: >-
+          python deploy/scripts/check_lock_freshness.py
+          requirements.lock "${RUNNER_TEMP}/fresh.lock" | tee -a "${GITHUB_STEP_SUMMARY}"
